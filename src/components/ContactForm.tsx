@@ -24,8 +24,7 @@ export default function ContactForm() {
       .filter(Boolean)
       .join(" ");
 
-    const url = `${getWhatsAppLink()}&text=${encodeURIComponent(text)}`;
-    window.open(url, "_blank", "noreferrer");
+    window.open(getWhatsAppLink(text), "_blank", "noopener,noreferrer");
   }
 
   const inputClass =

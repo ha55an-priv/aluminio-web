@@ -1,0 +1,74 @@
+.columns {
+  display: grid;
+  grid-template-columns: 1.4fr 0.85fr 0.9fr 1.2fr;
+  gap: clamp(1.5rem, 3vw, 3rem);
+  padding-block: 3rem;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--dark-muted);
+}
+
+.columns :global(.section-label) {
+  margin-bottom: 0.75rem;
+  color: var(--white);
+}
+
+.brand {
+  display: inline-block;
+  margin-bottom: 0.875rem;
+  --logo-width: 14rem;
+}
+
+.company > p {
+  max-width: 29ch;
+}
+
+.columns nav a {
+  display: inline-flex;
+  min-height: 1.875rem;
+  align-items: center;
+}
+
+.columns a:hover {
+  color: var(--white);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.contact p + p {
+  margin-top: 0.2rem;
+}
+
+.whatsapp {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--white);
+  font-weight: 600;
+}
+
+.whatsapp svg {
+  flex-shrink: 0;
+  color: var(--brand);
+}
+
+.legal {
+  padding-block: 1.25rem;
+  border-top: 1px solid var(--dark-border);
+  color: var(--dark-muted);
+  font-size: 0.75rem;
+}
+
+@media (max-width: 57rem) {
+  .columns {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 34rem) {
+  .company,
+  .contact {
+    grid-column: 1 / -1;
+  }
+}

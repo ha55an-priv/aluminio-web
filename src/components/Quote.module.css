@@ -1,0 +1,206 @@
+.productForm,
+.summary,
+.empty {
+  padding: clamp(1rem, 3vw, 1.65rem);
+  border: 1px solid var(--aluminum);
+  border-top: 2px solid var(--brand);
+  border-radius: 0.25rem;
+  background: var(--surface-soft);
+}
+
+.productForm h2,
+.listHeading h2,
+.summary h2,
+.empty h2 {
+  font-size: clamp(1.15rem, 2.1vw, 1.55rem);
+  font-weight: 720;
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+}
+
+.productForm label,
+.quantity label {
+  display: block;
+  margin-top: 0.8rem;
+  font-weight: 650;
+  font-size: 0.85rem;
+}
+
+.productForm :is(input, select),
+.quantity input {
+  display: block;
+  min-width: 0;
+  min-height: 2.8rem;
+  margin-top: 0.3rem;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid #aaa9a4;
+  border-radius: 0.25rem;
+  background: var(--white);
+  font-size: 1rem;
+}
+
+.productForm input {
+  width: 7rem;
+  max-width: 100%;
+}
+
+.productForm select {
+  width: 100%;
+  max-width: 26rem;
+}
+
+.hint,
+.feedback,
+.listStatus,
+.summary > p,
+.empty p {
+  color: var(--muted-fg);
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+.hint,
+.feedback:not(:empty) {
+  margin-top: 0.7rem;
+}
+
+.feedback {
+  color: var(--industrial);
+  font-weight: 650;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+
+.actions button,
+.textLink {
+  cursor: pointer;
+}
+
+.textLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.75rem;
+  color: var(--industrial);
+  font-weight: 650;
+  font-size: 0.85rem;
+  text-underline-offset: 0.2em;
+}
+
+.textLink:hover,
+.rowProduct a:hover {
+  text-decoration: underline;
+}
+
+.textLink svg {
+  color: var(--brand-dark);
+}
+
+.productForm .textLink {
+  margin-top: 0.35rem;
+}
+
+.pageBody {
+  padding-block: clamp(1.5rem, 5vw, 3rem) var(--section-space);
+}
+
+.listLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 1.25rem clamp(1rem, 4vw, 3rem);
+}
+
+.listHeading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 0.75rem;
+}
+
+.rows {
+  margin-block: 0.5rem;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(6.5rem, 0.5fr) auto;
+  align-items: center;
+  gap: 0.4rem 1.2rem;
+  padding-block: 1rem;
+  border-top: 1px solid var(--aluminum);
+}
+
+.row:last-child {
+  border-bottom: 1px solid var(--aluminum);
+}
+
+.rowProduct p {
+  color: var(--muted-fg);
+  font-size: 0.82rem;
+}
+
+.rowProduct a {
+  display: inline-block;
+  margin-block: 0.25rem;
+  font-size: 1rem;
+  font-weight: 700;
+  text-underline-offset: 0.2em;
+}
+
+.rowProduct span {
+  font-family: var(--font-mono);
+}
+
+.quantity label {
+  margin-top: 0;
+}
+
+.quantity input {
+  width: 100%;
+  max-width: 8rem;
+}
+
+.quantity input[aria-invalid] {
+  border-color: var(--brand-dark);
+}
+
+.quantity .hint {
+  color: var(--brand-dark);
+}
+
+.summary :global(.section-label) {
+  color: var(--brand-dark);
+}
+
+.summary h2,
+.summary p,
+.empty p {
+  margin-bottom: 0.6rem;
+}
+
+.summary a,
+.empty a {
+  margin-top: 0.45rem;
+}
+
+@media (max-width: 52rem) {
+  .listLayout { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 33rem) {
+  .row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "product product" "quantity remove";
+  }
+
+  .rowProduct { grid-area: product; }
+  .quantity { grid-area: quantity; }
+  .row > button { grid-area: remove; align-self: end; }
+}

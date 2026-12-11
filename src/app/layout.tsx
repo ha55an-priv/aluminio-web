@@ -27,10 +27,10 @@ export default function RootLayout({
 }) {
   return (
     <html lang="es" className={inter.variable}>
-      <body className="font-sans antialiased bg-white text-slate-900">
+      <body className="font-sans antialiased">
+        <a className="skip-link" href="#contenido">Saltar al contenido</a>
         <Header />
-        {/* pt-24 compensa el header sticky de ~72 px */}
-        <main className="min-h-[70vh] pt-24">{children}</main>
+        <main id="contenido" tabIndex={-1} className="min-h-[70vh]">{children}</main>
         <Footer />
       </body>
     </html>

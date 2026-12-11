@@ -15,7 +15,7 @@ export default function ProductItemCard({ lineTitle, itemName, colors }: Props) 
 
   const waHref = useMemo(() => {
     const msg = `Hola, quiero cotizar ${lineTitle} — ${itemName}. Color: ${COLORS[selected]}. Estoy en ${SITE.city}.`;
-    return `${getWhatsAppLink()}&text=${encodeURIComponent(msg)}`;
+    return getWhatsAppLink(msg);
   }, [lineTitle, itemName, selected]);
 
   return (

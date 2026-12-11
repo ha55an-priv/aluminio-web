@@ -1,44 +1,127 @@
 @import "tailwindcss";
 
-/* ─── Tokens de marca ─────────────────────────────────────────────────────── */
 :root {
-  /* Naranja corporativo */
-  --brand:        #f97316;
-  --brand-dark:   #ea580c;
-  --brand-soft:   #ffedd5;
+  --brand: #ff5000;
+  --brand-dark: #ad3700;
+  --industrial: #181818;
+  --aluminum: #e5e7eb;
+  --white: #fff;
+  --surface-soft: #f5f5f4;
+  --foreground: var(--industrial);
+  --muted: var(--surface-soft);
+  --muted-fg: #575753;
+  --dark-muted: #c1c1bc;
+  --dark-border: #41413e;
+  --focus: #315e8a;
+  --focus-dark: #b1d5ff;
 
-  /* Neutrales */
-  --foreground:   #0f172a;
-  --muted:        #f1f5f9;
-  --muted-fg:     #64748b;
-
-  /* Superficies oscuras */
-  --dark-bg:      #0f172a;   /* slate-900 */
-  --dark-bg-2:    #1e293b;   /* slate-800 */
-  --dark-border:  #334155;   /* slate-700 */
-  --dark-footer:  #020617;   /* slate-950 */
+  --site-width: 80rem;
+  --site-gutter: clamp(1.25rem, 4vw, 3rem);
+  --section-space: clamp(3.5rem, 7vw, 7rem);
+  --display-size: clamp(2.9rem, 5.65vw, 5.65rem);
+  --heading-size: clamp(2rem, 4.25vw, 3.875rem);
 }
 
-/* ─── Base ────────────────────────────────────────────────────────────────── */
+@theme inline {
+  --font-sans: var(--font-inter), Arial, sans-serif;
+}
+
+html {
+  scroll-padding-top: 5rem;
+}
+
 *,
 *::before,
 *::after {
   box-sizing: border-box;
 }
 
-html {
-  scroll-behavior: smooth;
-}
-
 body {
   margin: 0;
-  background-color: #ffffff;
+  background-color: var(--white);
   color: var(--foreground);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Compatibilidad con clases legacy del proyecto */
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 4px;
+}
+
+.on-dark {
+  --focus: var(--focus-dark);
+  color: var(--white);
+  background: var(--industrial);
+}
+
+.site-container {
+  width: min(100%, var(--site-width));
+  margin-inline: auto;
+  padding-inline: var(--site-gutter);
+}
+
+.section-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+.button {
+  display: inline-flex;
+  min-height: 3rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  padding: 0.65rem 1rem;
+  border: 1px solid transparent;
+  border-radius: 0.25rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-align: center;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.button-primary {
+  background: var(--brand);
+  color: var(--industrial);
+}
+
+.button-primary:hover {
+  background: #ff7333;
+}
+
+.button-outline {
+  border-color: currentColor;
+}
+
+.button-outline:hover {
+  background: var(--aluminum);
+  color: var(--industrial);
+}
+
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: var(--site-gutter);
+  z-index: 70;
+  padding: 0.75rem 1rem;
+  color: var(--white);
+  background: var(--industrial);
+}
+
+.skip-link:not(:focus) {
+  clip-path: inset(50%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition: none;
+  }
+}
+
 .text-muted-foreground { color: var(--muted-fg); }
 .text-foreground       { color: var(--foreground); }
 .bg-muted              { background-color: var(--muted); }

@@ -105,10 +105,9 @@ export default function AplicacionesPage() {
         <div className="mx-auto max-w-6xl px-4">
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {apps.map((app) => {
-              const waText = encodeURIComponent(
+              const waLink = getWhatsAppLink(
                 `Hola, necesito información sobre ${app.title} de aluminio. Estoy en ${SITE.city}.`
               );
-              const waLink = `${getWhatsAppLink()}&text=${waText}`;
 
               return (
                 <div

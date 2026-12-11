@@ -40,8 +40,7 @@ export default async function ProductLinePage({
     );
   }
 
-  const waText = encodeURIComponent(buildWhatsAppMessage(line.title));
-  const waLink = `${getWhatsAppLink()}&text=${waText}`;
+  const waLink = getWhatsAppLink(buildWhatsAppMessage(line.title));
 
   return (
     <div className="space-y-10">

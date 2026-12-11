@@ -13,10 +13,19 @@ export const COLORS: Record<ColorKey, string> = {
   mate: "Mate",
 };
 
+export type ProductVariant = {
+  color?: ColorKey;
+  thicknessMm?: string;
+};
+
 export type CatalogItem = {
   id: string;             // Ej: "l25-01"
   name: string;           // Ej: "Riel superior L25"
   colors: ColorKey[];     // Ej: ["champan", "negro", "blanco"]
+  variants?: readonly ProductVariant[];
+  description?: string;
+  specifications?: readonly { label: string; value: string }[];
+  unit?: { singular: string; plural: string };
 };
 
 export type CatalogLine = {
@@ -43,7 +52,7 @@ export const catalog: CatalogLine[] = [
     slug: "linea-25",
     title: "Línea 25",
     subtitle: "Carpintería de Aluminio",
-    description: "Sistema reforzado de alta demanda, ideal para ventanas de dimensiones mayores.",
+    description: "Sistema de perfiles de aluminio para carpintería corrediza.",
     items: [
       { id: "l25-01", name: "Riel Superior L25", colors: ["champan", "negro", "blanco", "madera"] },
       { id: "l25-02", name: "Riel Inferior L25", colors: ["champan", "negro", "blanco", "madera"] },
@@ -140,3 +149,43 @@ export const catalog: CatalogLine[] = [
   
 ];
 export const CATALOG: CatalogLine[] = catalog;
+
+export type CatalogProduct = CatalogItem & { categorySlug: string; categoryTitle: string };
+
+export const PRODUCTS: CatalogProduct[] = CATALOG.flatMap((line) =>
+  line.items.map((item) => ({ ...item, categorySlug: line.slug, categoryTitle: line.title })),
+);
+
+export function getCategory(slug: string) {
+  return CATALOG.find((line) => line.slug === slug.trim().toLowerCase());
+}
+
+export function getProduct(categorySlug: string, code: string) {
+  const category = categorySlug.trim().toLowerCase();
+  const id = code.trim().toLowerCase();
+  return PRODUCTS.find((product) => product.categorySlug === category && product.id.toLowerCase() === id);
+}
+
+export function productHref(product: CatalogProduct) {
+  return `/productos/${product.categorySlug}/${product.id.toLowerCase()}`;
+}
+
+export function productVariants(product: CatalogProduct): readonly ProductVariant[] {
+  if (product.variants?.length) return product.variants;
+  return product.colors.length ? product.colors.map((color) => ({ color })) : [{}];
+}
+
+export function variantKey(variant: ProductVariant) {
+  return JSON.stringify([variant.color ?? null, variant.thicknessMm ?? null]);
+}
+
+export function thicknessLabel(mm: string) {
+  return `${mm.replace(".", ",")} mm`;
+}
+
+export function variantLabel(variant: ProductVariant) {
+  return [
+    variant.color && COLORS[variant.color],
+    variant.thicknessMm && thicknessLabel(variant.thicknessMm),
+  ].filter(Boolean).join(" · ");
+}

@@ -15,7 +15,7 @@ const infoItems = [
       </svg>
     ),
     label: "WhatsApp Business",
-    value: "+591 77994086",
+    value: SITE.whatsapp.displayNumber,
   },
   {
     icon: (
@@ -25,7 +25,7 @@ const infoItems = [
       </svg>
     ),
     label: "Horario de atención",
-    value: "Lun–Vie 8:00–18:30 · Sáb 8:00–14:00",
+    value: SITE.hours,
   },
   {
     icon: (
@@ -35,7 +35,7 @@ const infoItems = [
       </svg>
     ),
     label: "Ubicación",
-    value: "Cochabamba, Bolivia",
+    value: `${SITE.city}, ${SITE.country}`,
   },
 ];
 

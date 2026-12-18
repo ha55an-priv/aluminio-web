@@ -3,7 +3,8 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import CategoryGlyph from "../components/CategoryGlyph";
 import SiteIcon from "../components/SiteIcon";
-import { CATALOG } from "../lib/catalog";
+import { CATALOG, getProduct } from "../lib/catalog";
+import { getCategoryRender, getProductMedia } from "../lib/catalog-media";
 import { SITE, getWhatsAppLink } from "../lib/site";
 import styles from "./home.module.css";
 
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
 const trust = [
   { title: "13 años", detail: "De trayectoria en Cochabamba" },
   { title: "Importación directa", detail: "Perfiles de aluminio y accesorios" },
-  { title: "Variedad de productos", detail: "Soluciones para distintos usos" },
+  { title: "Variedad de productos", detail: `${CATALOG.length} categorías para distintos usos` },
   { title: "Atención especializada", detail: "Asesoramiento para tu compra" },
 ];
 
@@ -45,7 +46,12 @@ const businessGallery: { src: string; alt: string; width: number; height: number
 
 const homeCategories = [
   ...CATALOG.filter(({ slug }) => slug === "linea-25"),
-  ...CATALOG.filter(({ slug }) => slug !== "linea-25"),
+  ...CATALOG.filter(({ slug }) => slug !== "linea-25" && slug in categoryCopy),
+];
+
+const heroProducts = [
+  ["linea-25", "l25-01"], ["linea-25", "l25-02"],
+  ["box-de-ducha", "box-01"], ["perfiles-complementarios", "pc-12"],
 ];
 
 export default function HomePage() {
@@ -69,16 +75,19 @@ export default function HomePage() {
           <p className={styles.heroNote}>13 años de trayectoria en {SITE.city}.</p>
         </div>
         <figure className={styles.heroVisual}>
-          <Image
-            src="/hero/perfiles-concepto.svg"
-            alt="Ilustración de tres secciones de perfiles de aluminio vistas en perspectiva"
-            fill
-            sizes="(max-width: 55rem) 100vw, 50vw"
-            preload
-            className={styles.heroImage}
-          />
-          <span className={styles.figureTitle} aria-hidden="true">ALUMINIO / PERFILES</span>
-          <figcaption className={styles.figureCaption}>Ilustración conceptual</figcaption>
+          <div className={styles.heroMosaic}>
+            {heroProducts.map(([category, code], index) => {
+              const product = getProduct(category, code);
+              const image = product && getProductMedia(product).render;
+              return image && (
+                <div className={styles.heroTile} key={code}>
+                  <Image src={image.src} alt={image.alt} width={image.width} height={image.height}
+                    sizes="(max-width: 55rem) 50vw, 25vw" preload={index === 0} />
+                </div>
+              );
+            })}
+          </div>
+          <figcaption className={styles.figureCaption}>Renders comerciales · perfiles de aluminio</figcaption>
         </figure>
       </section>
 
@@ -99,11 +108,16 @@ export default function HomePage() {
           <Link className={styles.textLink} href="/productos">Ver catálogo completo <SiteIcon name="arrow" /></Link>
         </div>
         <ul className={styles.categoryGrid}>
-          {homeCategories.map(({ slug, title, description }, index) => (
+          {homeCategories.map(({ slug, title, description }, index) => {
+            const cover = getCategoryRender(slug);
+            return (
             <li key={slug} className={slug === "linea-25" ? styles.featuredCategory : undefined}>
               <Link href={`/productos/${slug}`} className={styles.categoryLink}>
                 <span className={styles.categoryIndex} aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
-                <div className={styles.glyph}><CategoryGlyph slug={slug} /></div>
+                <div className={styles.glyph}>
+                  {cover ? <Image src={cover.src} alt="" width={cover.width} height={cover.height}
+                    sizes={slug === "linea-25" ? "210px" : "70px"} /> : <CategoryGlyph slug={slug} />}
+                </div>
                 <div className={styles.categoryCopy}>
                   <h3>{title}</h3>
                   <p>{categoryCopy[slug] ?? description}</p>
@@ -111,7 +125,8 @@ export default function HomePage() {
                 <SiteIcon className={styles.categoryArrow} name="diagonal" />
               </Link>
             </li>
-          ))}
+            );
+          })}
         </ul>
       </section>
 

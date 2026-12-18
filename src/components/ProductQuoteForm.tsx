@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
-import { productVariants, variantKey, variantLabel, type CatalogProduct } from "../lib/catalog";
+import { COLORS, inquiryFinishes, productThicknesses, productVariants, thicknessLabel, variantKey, type CatalogProduct, type ColorKey } from "../lib/catalog";
 import { QUOTE_PATH, quoteWhatsAppLink, resolveQuoteLine, validQuantity } from "../lib/quote";
 import { addToQuote } from "../lib/quote-store";
 import SiteIcon from "./SiteIcon";
@@ -10,10 +10,14 @@ import styles from "./Quote.module.css";
 
 export default function ProductQuoteForm({ product }: { product: CatalogProduct }) {
   const options = productVariants(product);
-  const hasThickness = options.some((item) => item.thicknessMm);
-  const hasFinish = options.some((item) => item.color);
-  const optionLabel = hasThickness && hasFinish ? "Espesor y acabado" : hasThickness ? "Espesor" : "Acabado registrado";
-  const [option, setOption] = useState(options.length === 1 ? variantKey(options[0]) : "");
+  const thicknesses = productThicknesses(product);
+  const [thickness, setThickness] = useState(thicknesses.length === 1 ? thicknesses[0] : "");
+  const matching = options.filter((variant) => (variant.thicknessMm ?? "") === thickness);
+  const confirmedFinishes = matching.flatMap(({ color }) => color ? [color] : []);
+  const pendingFinishes = thickness ? inquiryFinishes(product, thickness) : [];
+  const needsFinish = confirmedFinishes.length > 0 && !matching.some((variant) => !variant.color);
+  const [finish, setFinish] = useState<ColorKey | "">("");
+  const color = finish || (needsFinish && confirmedFinishes.length === 1 ? confirmedFinishes[0] : undefined);
   const [message, setMessage] = useState("");
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -25,7 +29,8 @@ export default function ProductQuoteForm({ product }: { product: CatalogProduct 
       return;
     }
     const line = resolveQuoteLine({
-      category: product.categorySlug, code: product.id, variant: option, quantity,
+      category: product.categorySlug, code: product.id,
+      variant: variantKey({ color, thicknessMm: thickness || undefined }), quantity,
     });
     if (!line) {
       setMessage("Selecciona una opción registrada para esta referencia.");
@@ -44,15 +49,30 @@ export default function ProductQuoteForm({ product }: { product: CatalogProduct 
   return (
     <form className={styles.productForm} onSubmit={submit}>
       <h2>Prepara tu cotización</h2>
-      {options.length > 1 && (
-        <label htmlFor="quote-option">
-          {optionLabel}
-          <select id="quote-option" value={option} required onChange={(event) => {
-            setOption(event.target.value);
+      {thicknesses.length > 1 && (
+        <label htmlFor="quote-thickness">
+          Espesor
+          <select id="quote-thickness" required value={thickness} onChange={(event) => {
+            setThickness(event.target.value);
+            setFinish("");
             setMessage("");
           }}>
-            <option value="">Selecciona una opción</option>
-            {options.map((variant) => <option key={variantKey(variant)} value={variantKey(variant)}>{variantLabel(variant)}</option>)}
+            <option value="">Selecciona el espesor</option>
+            {thicknesses.map((value) => <option key={value} value={value}>{thicknessLabel(value)}</option>)}
+          </select>
+        </label>
+      )}
+      {thicknesses.length === 1 && <p className={styles.hint}>Espesor: {thicknessLabel(thicknesses[0])}</p>}
+      {(pendingFinishes.length > 0 || confirmedFinishes.length > 1) && (
+        <label htmlFor="quote-option">
+          {pendingFinishes.length > 0 ? "Acabado (a confirmar con un asesor)" : "Acabado registrado"}
+          <select id="quote-option" value={finish} required={needsFinish} onChange={(event) => {
+            setFinish(event.target.value as ColorKey | "");
+            setMessage("");
+          }}>
+            <option value="">{needsFinish ? "Selecciona el acabado" : "Sin preferencia"}</option>
+            {confirmedFinishes.map((value) => <option key={value} value={value}>{COLORS[value]}</option>)}
+            {pendingFinishes.map((value) => <option key={value} value={value}>{COLORS[value]} — a consultar</option>)}
           </select>
         </label>
       )}

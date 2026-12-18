@@ -1,5 +1,5 @@
 import {
-  COLORS, getProduct, productVariants, thicknessLabel, variantKey,
+  COLORS, getProduct, inquiryFinishes, productThicknesses, productVariants, thicknessLabel, variantKey,
   type CatalogProduct, type ProductVariant,
 } from "./catalog";
 import { getWhatsAppLink, SITE } from "./site";
@@ -15,6 +15,8 @@ export type QuoteLine = {
   selection: QuoteSelection;
   product: CatalogProduct;
   variant: ProductVariant;
+  finishUnconfirmed: boolean;
+  thicknessUnconfirmed: boolean;
 };
 
 export const QUOTE_PATH = "/cotizacion";
@@ -27,21 +29,32 @@ export function quoteKey({ category, code, variant }: QuoteSelection) {
   return JSON.stringify([category, code, variant]);
 }
 
-export function resolveQuoteLine(value: unknown): QuoteLine | null {
+export function resolveQuoteLine(value: unknown, allowLegacy = false): QuoteLine | null {
   if (typeof value !== "object" || value === null) return null;
   const { category, code, variant, quantity } = value as Partial<QuoteSelection>;
   if (typeof category !== "string" || typeof code !== "string" || typeof variant !== "string" ||
       typeof quantity !== "number" || !validQuantity(quantity)) return null;
 
   const product = getProduct(category, code);
-  if (!product) return null;
-  const confirmed = productVariants(product).find((option) => variantKey(option) === variant);
-  if (!confirmed) return null;
+  if (!product || (!allowLegacy && product.availability === "unavailable")) return null;
+  const options = productVariants(product);
+  const confirmed = options.find((option) => variantKey(option) === variant);
+  const inquiry = productThicknesses(product).flatMap((thicknessMm) =>
+    inquiryFinishes(product, thicknessMm).map((color) => ({ color, thicknessMm })),
+  ).find((option) => variantKey(option) === variant);
+  // Las listas guardadas antes de registrar espesores no tenían ese dato.
+  const legacy = allowLegacy && product.categorySlug === "linea-25"
+    ? product.colors.map((color) => ({ color })).find((option) => variantKey(option) === variant)
+    : undefined;
+  const resolved = confirmed ?? inquiry ?? legacy;
+  if (!resolved) return null;
 
   return {
     selection: { category: product.categorySlug, code: product.id, variant, quantity },
     product,
-    variant: confirmed,
+    variant: resolved,
+    finishUnconfirmed: !confirmed && Boolean(inquiry ?? legacy),
+    thicknessUnconfirmed: Boolean(legacy),
   };
 }
 
@@ -56,7 +69,7 @@ export function decodeQuote(raw: string): QuoteLine[] {
 
   const lines = new Map<string, QuoteLine>();
   for (const value of saved) {
-    const line = resolveQuoteLine(value);
+    const line = resolveQuoteLine(value, true);
     if (!line) continue;
     const key = quoteKey(line.selection);
     const existing = lines.get(key);
@@ -71,14 +84,16 @@ export function decodeQuote(raw: string): QuoteLine[] {
 }
 
 export function quoteWhatsAppLink(lines: readonly QuoteLine[]) {
-  const items = lines.map(({ product, selection, variant }, index) => {
+  const items = lines.map(({ product, selection, variant, finishUnconfirmed, thicknessUnconfirmed }, index) => {
     const { quantity } = selection;
     const unit = product.unit && (quantity === 1 ? product.unit.singular : product.unit.plural);
     return [
       `${index + 1}. ${product.name.trim()} — ${product.categoryTitle}`,
       `Código: ${product.id}`,
+      product.availability === "unavailable" && "No disponible: consultar alternativa",
       variant.thicknessMm && `Espesor: ${thicknessLabel(variant.thicknessMm)}`,
-      variant.color && `Acabado: ${COLORS[variant.color]}`,
+      thicknessUnconfirmed && "Espesor: por confirmar",
+      variant.color && `Acabado${finishUnconfirmed ? " a consultar" : ""}: ${COLORS[variant.color]}`,
       `Cantidad solicitada: ${quantity}${unit ? ` ${unit}` : ""}`,
     ].filter(Boolean).join("\n");
   });

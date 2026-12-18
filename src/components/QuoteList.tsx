@@ -20,8 +20,10 @@ function QuoteRow({ line, index }: { line: QuoteLine; index: number }) {
       <div className={styles.rowProduct}>
         <p>{product.categoryTitle} · <span>{product.id}</span></p>
         <Link href={productHref(product)}>{product.name}</Link>
-        {variant.color && <p>Acabado: {COLORS[variant.color]}</p>}
+        {product.availability === "unavailable" && <p>No disponible · consultar alternativa</p>}
+        {variant.color && <p>Acabado{line.finishUnconfirmed ? " a consultar" : ""}: {COLORS[variant.color]}</p>}
         {variant.thicknessMm && <p>Espesor: {thicknessLabel(variant.thicknessMm)}</p>}
+        {line.thicknessUnconfirmed && <p>Espesor: por confirmar</p>}
       </div>
       <div className={styles.quantity}>
         <label htmlFor={inputId}>Cantidad{product.unit && ` (${product.unit.plural})`}</label>

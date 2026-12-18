@@ -38,7 +38,7 @@ export default async function CategoryPage({ params }: Props) {
               <h1>{category.title}</h1>
               {category.description && <p>{category.description}</p>}
               {category.slug === "linea-25" && (
-                <p>La línea se comercializa en 1,2 mm y 1,0 mm. Consulta qué opciones corresponden a cada referencia.</p>
+                <p>Tradicional: 1,2 mm. Ligera: 1,0 mm. Filtra por espesor o consulta las opciones de cada referencia.</p>
               )}
             </div>
             <a href={inquiry} className="button button-outline" target="_blank" rel="noopener noreferrer">

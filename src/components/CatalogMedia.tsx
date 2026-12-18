@@ -24,7 +24,7 @@ export default function CatalogMedia({ image, sizes, code, eager }: Props) {
         <path d="M4.5 7.5h23v17h-23zM5 22l6-6 5 4 3-3 8 6" />
         <circle cx="21.5" cy="12.5" r="1.75" />
       </svg>
-      <span>Fotografía pendiente</span>
+      <span>Imagen pendiente</span>
       {code && <span className={styles.placeholderCode}>{code}</span>}
     </div>
   );
